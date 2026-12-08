@@ -174,6 +174,15 @@ table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-
 .t tbody tr.row { cursor: pointer; }
 .t tbody tr.row:hover { background: var(--wash); }
 .t tr.group-row td { text-align: left; background: var(--page); color: var(--ink-2); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; padding-top: 7px; padding-bottom: 7px; }
+/* nhóm kênh: một hàng tổng, bấm để mở danh sách kênh bên dưới */
+.t tr.group-head { cursor: pointer; }
+.t tr.group-head td { background: var(--page); font-family: var(--font); font-weight: 600; color: var(--ink); padding-top: 10px; padding-bottom: 10px; }
+.t tr.group-head td:not(:first-child) { font-family: var(--mono); font-weight: 500; }
+.t tr.group-head:hover td { background: var(--wash); }
+.t tr.group-head:focus-visible { outline: 2px solid var(--ink-2); outline-offset: -2px; }
+.t tr.group-head small { display: block; color: var(--ink-2); font-weight: 400; font-size: 12px; margin-top: 1px; }
+.t .caret { display: inline-block; width: 14px; color: var(--ink-2); }
+.t tr.child td.name { padding-left: 30px; }
 .t tr.dim td { color: var(--muted); }
 .t tfoot td { font-weight: 650; border-bottom: 0; background: var(--page); }
 .t .name { font-weight: 650; }

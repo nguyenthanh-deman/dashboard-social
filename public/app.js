@@ -343,6 +343,7 @@ const followersCard = (daily, days, h2 = 'Follower mới theo ngày') => chartCa
 const state = {
   tab: 'overview', days: 30, data: null, loading: false,
   sort: { key: 'order', dir: 1 }, query: '', onlyIssues: false,
+  openGroups: new Set(), // nhóm kênh đang mở danh sách (mặc định đóng)
 };
 const STATIC_MODE = !!window.STATIC_MODE; // bản đăng lên artifact: dữ liệu từ ảnh chụp hằng ngày, không gọi Zernio
 const RANGES = window.STATIC_RANGES || [7, 14, 30, 60, 90];
@@ -425,7 +426,14 @@ function renderTable(d) {
   const search = h('input', { class: 'search', type: 'search', placeholder: 'Tìm kênh hoặc tài khoản…', 'aria-label': 'Tìm kênh', value: state.query, oninput: (e) => { state.query = e.target.value; draw(); } });
   const only = h('label', { class: 'check' }, h('input', { type: 'checkbox', onchange: (e) => { state.onlyIssues = e.target.checked; draw(); } }), 'Chỉ kênh có cảnh báo');
   only.firstChild.checked = state.onlyIssues;
-  wrap.append(h('div', { class: 'card-head' }, h('div', null, h('h2', { class: 'card-title' }, 'Tất cả kênh'), countEl), h('div', { class: 'toolbar' }, search, only)), body);
+  let groupNames = []; // các nhóm đang hiển thị, cập nhật trong draw()
+  const expandAll = h('button', { class: 'btn', type: 'button', onclick: () => {
+    const allOpen = groupNames.length > 0 && groupNames.every((g) => state.openGroups.has(g));
+    if (allOpen) state.openGroups.clear();
+    else groupNames.forEach((g) => state.openGroups.add(g));
+    draw();
+  } }, 'Mở tất cả');
+  wrap.append(h('div', { class: 'card-head' }, h('div', null, h('h2', { class: 'card-title' }, 'Tất cả kênh'), countEl), h('div', { class: 'toolbar' }, search, expandAll, only)), body);
 
   function draw() {
     const q = state.query.trim().toLowerCase();
@@ -434,7 +442,27 @@ function renderTable(d) {
     if (state.onlyIssues) rows = rows.filter(({ c }) => channelIssues(c));
     const { key, dir } = state.sort;
     if (key !== 'order') rows.sort((a, b) => (metric[key](b.c) - metric[key](a.c)) * dir || a.i - b.i);
-    countEl.textContent = `${rows.length}/${d.channels.length} kênh · bấm vào hàng để xem chi tiết`;
+    // Gom theo nhóm (giữ thứ tự xuất hiện trong channels.json, hoặc xếp theo chỉ số khi bấm tiêu đề cột)
+    const groups = new Map();
+    for (const { c } of rows) {
+      if (!groups.has(c.group)) groups.set(c.group, []);
+      groups.get(c.group).push(c);
+    }
+    const sumOf = (list) => {
+      const sum = (f) => list.reduce((s, c) => s + (f(c) || 0), 0);
+      const views = sum((c) => c.totals?.views), engagement = sum((c) => c.totals?.engagement);
+      return {
+        followers: { current: sum((c) => c.followers?.current), gained: sum((c) => c.followers?.gained) },
+        totals: { views, reach: sum((c) => c.totals?.reach), engagement, er: views ? (engagement / views) * 100 : 0 },
+        prev: { views: sum((c) => c.prev?.views) },
+        posts: sum((c) => c.posts),
+      };
+    };
+    const order = [...groups.keys()];
+    if (key !== 'order') order.sort((a, b) => (metric[key](sumOf(groups.get(b))) - metric[key](sumOf(groups.get(a)))) * dir);
+    groupNames = order;
+    countEl.textContent = `${groups.size} nhóm · ${rows.length}/${d.channels.length} kênh · bấm nhóm để mở danh sách kênh`;
+    expandAll.textContent = groupNames.length && groupNames.every((g) => state.openGroups.has(g)) ? 'Thu gọn tất cả' : 'Mở tất cả';
 
     const head = h('tr', null, COLS.map((c) => {
       const active = state.sort.key === c.key;
@@ -449,10 +477,29 @@ function renderTable(d) {
     }));
 
     const trs = [];
-    let lastGroup = null;
-    for (const { c } of rows) {
-      if (key === 'order' && c.group !== lastGroup) { lastGroup = c.group; trs.push(h('tr', { class: 'group-row' }, h('td', { colspan: COLS.length }, c.group))); }
-      trs.push(channelRow(c));
+    for (const g of order) {
+      const list = groups.get(g);
+      const open = !!q || state.openGroups.has(g); // đang tìm kiếm thì tự mở để thấy kết quả
+      const toggle = () => {
+        if (state.openGroups.has(g)) state.openGroups.delete(g); else state.openGroups.add(g);
+        draw();
+      };
+      const s = sumOf(list);
+      const accounts = list.reduce((n, c) => n + c.accounts.length, 0);
+      trs.push(h('tr', { class: 'group-head' + (open ? ' open' : ''), tabindex: 0, role: 'button', 'aria-expanded': String(open), 'aria-label': `Nhóm ${g}, ${list.length} kênh`,
+        onclick: toggle, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
+        h('td', { class: 'name' }, h('span', { class: 'caret', 'aria-hidden': 'true' }, open ? '▾' : '▸'), ' ', g,
+          h('small', null, `${list.length} kênh · ${accounts} tài khoản`)),
+        h('td', { class: 'left' }, ''),
+        h('td', null, fmt(s.followers.current)),
+        h('td', null, (s.followers.gained > 0 ? '+' : '') + fmt(s.followers.gained)),
+        h('td', null, fmt(s.totals.views)),
+        h('td', null, s.prev.views || s.totals.views ? delta(s.totals.views, s.prev.views) : '—'),
+        h('td', null, fmt(s.totals.reach)), h('td', null, fmt(s.totals.engagement)),
+        h('td', null, s.totals.views ? pct(s.totals.er) : '—'),
+        h('td', null, fmt(s.posts)),
+        h('td', null, '—')));
+      if (open) for (const c of list) { const tr = channelRow(c); tr.classList.add('child'); trs.push(tr); }
     }
     if (!rows.length) trs.push(h('tr', null, h('td', { colspan: COLS.length }, h('div', { class: 'empty' }, 'Không có kênh nào khớp bộ lọc'))));
 
