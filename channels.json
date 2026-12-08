@@ -14,7 +14,8 @@
     { "group": "Ông Anh Oniiz", "channels": ["ONGANHONIIZ1", "ONGANHONIIZ2"] },
     { "group": "EQ Gym", "channels": ["EQGYM1", "EQGYM", "duyyhoang", "ngocc.hii", "thanhtam.ng"] },
     { "group": "ONIIZ Thái", "channels": ["ONIIZ_THAI_1", "ONIIZ_THAI_2"] },
-    { "group": "NSCK", "channels": ["NSCK1"] }
+    { "group": "NSCK", "channels": ["NSCK1"] },
+    { "group": "Deman AI Lab - AI Lab", "channels": ["DAL_AGENT", "DAL_VIBE_CODE", "DAL_VIDEO", "DALTT_AGENT_VIDEO"] }
   ],
   "_labels_note": "Tên hiển thị trên dashboard. Khóa là tên kênh ở trên; không có thì hiện nguyên tên khóa.",
   "labels": {
@@ -46,6 +47,10 @@
     "EQGYM": "Kỹ năng mềm cho dân văn phòng (YouTube, Threads)",
     "duyyhoang": "Threads duyyhoang1",
     "ngocc.hii": "Mỹ Phẩm Biết Nói · Đẹp Không Khó",
-    "thanhtam.ng": "Threads thanhtam.ng1"
+    "thanhtam.ng": "Threads thanhtam.ng1",
+    "DAL_AGENT": "AI Lab - Agent (Facebook, YouTube)",
+    "DAL_VIBE_CODE": "AI Lab - Vibe Coding (Facebook) + TikTok demanailab.video",
+    "DAL_VIDEO": "AI Lab - Video (Facebook, YouTube)",
+    "DALTT_AGENT_VIDEO": "AI Lab - TikTok demanailab.agent, demanailab.vibecode"
   }
 }
