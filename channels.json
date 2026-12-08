@@ -15,7 +15,7 @@
     { "group": "EQ Gym", "channels": ["EQGYM1", "EQGYM", "duyyhoang", "ngocc.hii", "thanhtam.ng"] },
     { "group": "ONIIZ Thái", "channels": ["ONIIZ_THAI_1", "ONIIZ_THAI_2"] },
     { "group": "NSCK", "channels": ["NSCK1"] },
-    { "group": "Deman AI Lab - AI Lab", "channels": ["DAL_AGENT", "DAL_VIBE_CODE", "DAL_VIDEO", "DALTT_AGENT_VIDEO"] }
+    { "group": "Deman AI Lab New","channels": ["DAL_AGENT", "DAL_VIBE_CODE", "DAL_VIDEO", "DALTT_AGENT_VIDEO"] }
   ],
   "_labels_note": "Tên hiển thị trên dashboard. Khóa là tên kênh ở trên; không có thì hiện nguyên tên khóa.",
   "labels": {
